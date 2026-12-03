@@ -91,6 +91,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_output_blobs : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_blobs : (
         length(v.date_format) > 0
       )
     ])
@@ -123,10 +131,50 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_output_blobs : (
+        contains(["Avro", "Csv", "Json", "Parquet"], v.serialization.type)
+      )
+    ])
+    error_message = "must be one of: Avro, Csv, Json, Parquet"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_blobs : (
         v.serialization.field_delimiter == null || (contains([" ", ",", "\t", "|", ";"], v.serialization.field_delimiter))
       )
     ])
     error_message = "must be one of:  , ,, 	, |, ;"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_blobs : (
+        v.serialization.encoding == null || (contains(["UTF8"], v.serialization.encoding))
+      )
+    ])
+    error_message = "must be one of: UTF8"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_blobs : (
+        v.serialization.format == null || (contains(["Array", "LineSeparated"], v.serialization.format))
+      )
+    ])
+    error_message = "must be one of: Array, LineSeparated"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_blobs : (
+        v.authentication_mode == null || (contains(["ConnectionString", "Msi"], v.authentication_mode))
+      )
+    ])
+    error_message = "must be one of: ConnectionString, Msi"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_blobs : (
+        v.batch_max_wait_time == null || (can(regex("[0-9]{2}:[0-9]{2}:[0-9]{2}", v.batch_max_wait_time)))
+      )
+    ])
+    error_message = "must have the following format hh:mm:ss"
   }
   validation {
     condition = alltrue([
@@ -144,6 +192,13 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_blobs : (
+        v.blob_write_mode == null || (contains(["Append", "Once"], v.blob_write_mode))
+      )
+    ])
+    error_message = "must be one of: Append, Once"
+  }
 }
 
