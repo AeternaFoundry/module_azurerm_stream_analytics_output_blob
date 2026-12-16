@@ -62,6 +62,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_output_blobs : (
+        (v.storage_account_key_key_vault_id == null) == (v.storage_account_key_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both storage_account_key_key_vault_id and storage_account_key_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_blobs : (
         length(v.name) > 0
       )
     ])
@@ -145,7 +153,7 @@ EOT
         contains(["Avro", "Csv", "Json", "Parquet"], v.serialization.type)
       )
     ])
-    error_message = "must be one of: Avro, Csv, Json, Parquet"
+    error_message = "must be one of: \"Avro\", \"Csv\", \"Json\", \"Parquet\""
   }
   validation {
     condition = alltrue([
@@ -153,7 +161,7 @@ EOT
         v.serialization.field_delimiter == null || (contains([" ", ",", "\t", "|", ";"], v.serialization.field_delimiter))
       )
     ])
-    error_message = "must be one of:  , ,, 	, |, ;"
+    error_message = "must be one of: \" \", \",\", \"\\t\", \"|\", \";\""
   }
   validation {
     condition = alltrue([
@@ -161,7 +169,7 @@ EOT
         v.serialization.encoding == null || (contains(["UTF8"], v.serialization.encoding))
       )
     ])
-    error_message = "must be one of: UTF8"
+    error_message = "must be one of: \"UTF8\""
   }
   validation {
     condition = alltrue([
@@ -169,7 +177,7 @@ EOT
         v.serialization.format == null || (contains(["Array", "LineSeparated"], v.serialization.format))
       )
     ])
-    error_message = "must be one of: Array, LineSeparated"
+    error_message = "must be one of: \"Array\", \"LineSeparated\""
   }
   validation {
     condition = alltrue([
@@ -177,7 +185,7 @@ EOT
         v.authentication_mode == null || (contains(["ConnectionString", "Msi"], v.authentication_mode))
       )
     ])
-    error_message = "must be one of: ConnectionString, Msi"
+    error_message = "must be one of: \"ConnectionString\", \"Msi\""
   }
   validation {
     condition = alltrue([
@@ -209,7 +217,7 @@ EOT
         v.blob_write_mode == null || (contains(["Append", "Once"], v.blob_write_mode))
       )
     ])
-    error_message = "must be one of: Append, Once"
+    error_message = "must be one of: \"Append\", \"Once\""
   }
 }
 
